@@ -361,7 +361,6 @@ String getConfigString(boolean maskPwd) {
     copyToJSON_Bool(send2aqi);
     json_string += Var2Json(F("token_AQI"), token_AQI);
 
-    json_string += Var2Json(F("host_custom"), host_custom);
     copyToJSON_Bool(send2influx);
     copyToJSON_Bool(api_v2_influx);
     json_string += Var2Json(F("host_influx"), host_influx);
