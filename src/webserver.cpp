@@ -480,6 +480,7 @@ void parse_config_request(String &page_content) {
     readBoolParam(show_wifi_info);
     readBoolParam(sh_dev_inf);
     readBoolParam(has_ledbar_32);
+    readBoolParam(send_diag);
 
 #undef readCharParam
 #undef readBoolParam
