@@ -273,9 +273,18 @@ namespace SDS011 {
         return (data[7] == 0xAB && checksum_is == data[6]);
     }
 
+    //for internal use - register/deregister display
+    void registerDisplay() {
+        if (enabled && printOnLCD)
+            scheduler.registerDisplay(SimpleScheduler::SDS011, 1);  // one screen
+        else
+            scheduler.registerDisplay(SimpleScheduler::SDS011, 0);  // disable
+    }
 
 
-    JsonObject &parseHTTPRequest() {
+
+
+    JsonDocument parseHTTPRequest() {
         setBoolVariableFromHTTP(String(F("enabled")), enabled, SimpleScheduler::SDS011);
         //use display?
         setBoolVariableFromHTTP(String(F("display")), printOnLCD, SimpleScheduler::SDS011);
@@ -285,10 +294,11 @@ namespace SDS011 {
         setVariableFromHTTP(F("trck"), (byte&)trackValue, SimpleScheduler::SDS011);
         setVariableFromHTTP(F("tl"), (unsigned long&)threshold, SimpleScheduler::SDS011);
         setVariableFromHTTP(F("th"), (unsigned long&)hysteresis, SimpleScheduler::SDS011);
-        DynamicJsonBuffer jsonBuffer;
-        JsonObject &ret = jsonBuffer.createObject();
+
+        JsonDocument ret;
         ret[F("e")] = enabled;
         ret[F("d")] = printOnLCD;
+        registerDisplay();
         ret[F("w")] = warmupTime;
         ret[F("r")] = readTime;
         ret[F("dbg")] = hardwareWatchdog;
@@ -336,29 +346,27 @@ namespace SDS011 {
         return ret;
     };
 
-    void readConfigJSON(JsonObject &json) {
-//        Serial.println("SDS readConfigJson");
-//        json.printTo(Serial);
-        enabled = json.get<bool>(F("e"));
-        printOnLCD = json.get<bool>(F("d"));
-        if (json.containsKey(F("r"))) {
-            readTime = json.get<unsigned long>(F("r"));
+    void readConfigJSON(JsonDocument json) {
+        enabled = asBool(json[F("e")]);
+        printOnLCD = asBool(json[F("d")]);
+        if (json[F("r")].is<JsonVariant>()) {
+            setFromJSON(json, F("r"),readTime);
         }
-        if (json.containsKey(F("w"))) {
-            warmupTime = json.get<unsigned long>(F("w"));
+        if (json[F("w")].is<JsonVariant>()) {
+            setFromJSON(json, F("w"), warmupTime);
         }
-        if (json.containsKey(F("dbg"))) {
-            hardwareWatchdog = json.get<bool>(F("dbg"));
-            EXPANDER::init();
+        hardwareWatchdog = asBool(json[F("dbg")]);
+        if (hardwareWatchdog) EXPANDER::init();
+        if (json[F("trck")].is<JsonVariant>()) {
+            byte tmp;
+            setFromJSON(json, F("trck"), tmp);
+            trackValue = static_cast<TrackValueType>(tmp);
         }
-        if (json.containsKey(F("trck"))) {
-            trackValue = static_cast<TrackValueType>(json.get<byte>(F("trck")));
+        if (json[F("tl")].is<JsonVariant>()) {
+            setFromJSON(json, F("tl"), threshold);
         }
-        if (json.containsKey(F("tl"))) {
-            threshold = json.get<unsigned>(F("tl"));
-        }
-        if (json.containsKey(F("th"))) {
-            hysteresis = json.get<unsigned>(F("th"));
+        if (json[F("th")].is<JsonVariant>()) {
+            setFromJSON(json, F("th"), hysteresis);
         }
 
 

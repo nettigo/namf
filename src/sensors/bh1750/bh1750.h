@@ -15,13 +15,16 @@
 namespace BH17 {
     extern const char KEY[] PROGMEM;
 
-    JsonObject &parseHTTPRequest();
+    JsonDocument parseHTTPRequest();
 
-    void readConfigJSON(JsonObject &);
+    void readConfigJSON(JsonDocument);
 
     unsigned long process(SimpleScheduler::LoopEventType);
 
     String getConfigJSON();
+    bool getDisplaySetting();
+    void display(byte, byte, String []);
+
     void resultsAsHTML(String &);
     void results(String &);
     void afterSend(bool);

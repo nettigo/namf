@@ -26,15 +26,22 @@ namespace HECA {
         humiditySet = 63; //this is default humidity value when HECA turns on
     }
 
-    JsonObject &parseHTTPRequest() {
+    static void registerDisplay() {
+        if (enabled && printOnLCD)
+            scheduler.registerDisplay(SimpleScheduler::HECA, 1);
+        else
+            scheduler.registerDisplay(SimpleScheduler::HECA, 0);
+    }
+
+    JsonDocument parseHTTPRequest() {
         setBoolVariableFromHTTP(String(F("enabled")), enabled, SimpleScheduler::HECA);
         setBoolVariableFromHTTP(String(F("display")), printOnLCD, SimpleScheduler::HECA);
         setVariableFromHTTP(String(F("s")), humiditySet, SimpleScheduler::HECA);
         setVariableFromHTTP(String(F("c")), humidityClear, SimpleScheduler::HECA);
-        DynamicJsonBuffer jsonBuffer;
-        JsonObject &ret = jsonBuffer.createObject();
+        JsonDocument ret;
         ret[F("e")] = enabled;
         ret[F("d")] = printOnLCD;
+        registerDisplay();
         return ret;
     };
 
@@ -47,29 +54,24 @@ namespace HECA {
         return ret;
     };
 
-    void readConfigJSON( JsonObject &json){
-        enabled = json.get<bool>(F("e"));
-        printOnLCD = json.get<bool>(F("d"));
-        if (json.containsKey(F("s"))) {
-            humiditySet = json.get<unsigned long>(F("s"));
+    void readConfigJSON( JsonDocument json){
+        enabled = asBool(json[F("e")]);
+        printOnLCD = asBool(json[F("d")]);
+        if (json[F("s")].is<JsonVariant>()){
+            setFromJSON(json, F("s"), humiditySet);
         }
-        if (json.containsKey(F("c"))) {
-            humidityClear = json.get<unsigned long>(F("c"));
+        if (json[F("c")].is<JsonVariant>()){
+            setFromJSON(json, F("c"), humidityClear);
         }
         if (enabled && !scheduler.isRegistered(SimpleScheduler::HECA)) {
             scheduler.registerSensor(SimpleScheduler::HECA, HECA::process, FPSTR(HECA::KEY));
             scheduler.init(SimpleScheduler::HECA);
-            debug_out(F("HECA started"), DEBUG_MED_INFO);
+            debugOutLnMed(F("HECA started"));
         } else if (!enabled && scheduler.isRegistered(SimpleScheduler::HECA)) {
             scheduler.unregisterSensor(SimpleScheduler::HECA);
-            debug_out(F("HECA stopped"), DEBUG_MED_INFO);
+            debugOutLnMed(F("HECA stopped"));
         }
-        if (enabled)
-            if (printOnLCD)
-                scheduler.registerDisplay(SimpleScheduler::HECA, 1);
-            else
-                scheduler.registerDisplay(SimpleScheduler::HECA, 0);
-
+        registerDisplay();
     };
 
     bool display(byte rows, byte minor, String lines[]) {

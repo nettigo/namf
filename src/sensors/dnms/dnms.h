@@ -16,16 +16,17 @@ namespace DNMS {
     extern const char KEY[] PROGMEM;
     extern bool enabled;
 
-    JsonObject &parseHTTPRequest();
+    JsonDocument parseHTTPRequest();
     String getConfigJSON();
     void getStatusReport(String &res);
-    void readConfigJSON(JsonObject &json);
+    void readConfigJSON(JsonDocument json);
     unsigned long process(SimpleScheduler::LoopEventType);
     void resultsAsHTML(String &);
     void afterSend(bool status);
     void results(String &s);
     void display(byte, byte, String []);
     int16_t readVersion(char *);
+    bool getDisplaySetting();
 }
 
 #endif //NAMF_DNMS_H

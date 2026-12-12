@@ -81,8 +81,8 @@ namespace SimpleScheduler {
 
     void getConfigForms(String &page);
     void getConfigJSON(String &json);
-    void readConfigJSON(LoopEntryType sensor, JsonObject& json);
-    void readConfigJSON(JsonObject& json);
+    void readConfigJSON(LoopEntryType sensor, JsonObject json);
+    void readConfigJSON(JsonObject json);
 
     const __FlashStringHelper *findSlotDescription(LoopEntryType sensor);
     const __FlashStringHelper *findSlotKey(LoopEntryType sensor);
@@ -130,10 +130,10 @@ namespace SimpleScheduler {
 
         //
         LoopEntryType selectSensorToDisplay(byte current_pos, byte &minor);
-        //inform scheduler this sensor wants to display to LCD if available
+        //inform scheduler this sensor wants to display to LCD if available, set screens to 0 to stop
         int registerDisplay(LoopEntryType, byte);
         //active sensors - how many screens are allocated
-        unsigned countScreens(void);
+        unsigned countScreens();
         void dumpTable();
 
 #ifdef DBG_NAMF_TIMES

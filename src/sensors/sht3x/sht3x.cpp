@@ -62,34 +62,40 @@ namespace SHT3x {
         lines[row] += FPSTR(UNIT_PERCENT);
     }
 
-    JsonObject &parseHTTPRequest(void) {
+    static void registerDisplay() {
+        if (enabled && printOnLCD)
+            scheduler.registerDisplay(SimpleScheduler::SHT3x, 1);
+        else
+            scheduler.registerDisplay(SimpleScheduler::SHT3x, 0);
+    }
+
+    JsonDocument parseHTTPRequest(void) {
 //        String host;
 //        parseHTTP(F("host"), host);
         setBoolVariableFromHTTP(String(F("enabled")), enabled, SimpleScheduler::SHT3x);
         setBoolVariableFromHTTP(String(F("display")), printOnLCD, SimpleScheduler::SHT3x);
 
-        DynamicJsonBuffer jsonBuffer;
-        JsonObject &ret = jsonBuffer.createObject();
+        JsonDocument ret;
         ret[F("e")] = enabled;
         ret[F("d")] = printOnLCD;
-        ret.printTo(Serial);
+        registerDisplay();
         return ret;
     }
 
-    String getConfigJSON(void) {
+
+    String getConfigJSON() {
         String ret = F("");
         ret += Var2JsonInt(F("e"), enabled);
         ret += Var2JsonInt(F("d"), printOnLCD);
         return ret;
     }
 
-    void readConfigJSON(JsonObject &json) {
-        enabled = json.get<bool>(F("e"));
-        printOnLCD = json.get<bool>(F("d"));
+    void readConfigJSON(JsonDocument json) {
+        enabled = asBool(json[F("e")]);
+        printOnLCD = asBool(json[F("d")]);
 
         scheduler.enableSubsystem(SimpleScheduler::SHT3x, enabled, SHT3x::process, FPSTR(SHT3x::KEY));
-        if (enabled && printOnLCD) scheduler.registerDisplay(SimpleScheduler::SHT3x, 1);
-
+        registerDisplay();
     }
 
     unsigned long process (SimpleScheduler::LoopEventType event){

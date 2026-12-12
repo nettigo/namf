@@ -16,9 +16,9 @@
 namespace BMPx80 {
     extern const char KEY[] PROGMEM;
 
-    JsonObject &parseHTTPRequest();
+    JsonDocument parseHTTPRequest();
 
-    void readConfigJSON(JsonObject &json);
+    void readConfigJSON(JsonDocument json);
 
     unsigned long process(SimpleScheduler::LoopEventType e);
 
@@ -30,6 +30,10 @@ namespace BMPx80 {
     void sendToLD();
     void setDefaults(void);
     String getConfigHTML(void);
+    bool getDisplaySetting();
+
+    void display(byte, byte, String[]);
+
 
     void getStatusReport(String &res);
 }

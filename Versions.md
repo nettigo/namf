@@ -1,3 +1,24 @@
+NAMF_48rc4 (x-x-x rev)
+- more config parsing fixes
+- display update progress on character LCD
+- 
+NAMF-48rc3 (2026-07-30 rev 460eb3b6899dab35d9e060bf7b3080b5a8fdc92b)
+- 48rc2 did not read all config settings correctly, this release fixes that
+
+NAMF-48rc2 (2026-07-28 rev 7f92c509ce57a114250304b59c7688b1b5647f5e)
+- fixes for displaying sensors info (BMPx80, DNMS, BH1750) on LCDs
+- allow to select if it is summertime and get correct time from NTP
+- update Arduino JSON library from 5.x to 7.x
+- LoRaWAN session persistence - new join request after reboot is not needed.
+- SPS30 library was updated
+- Experimental Ethernet support (Olimex ESP32-PoE board)
+- Restored CSV output to serial
+- Save debug level in config. During boot set debug level to MED_INFO if in config is lower.
+- Allow to scan for SSIDs in config, not only when device has no config
+
+NAMF-48rc1 (2025-10-17 rev)
+- Disable factory reset procedure. It seems that it clears config when problem with power source occurs
+
 NAMF-47 (2025-10-05 rev c0fc3b9b16dee812b241d767cc415b5d35fe895c)
 Stable release based on NAMF-47rc8 
 

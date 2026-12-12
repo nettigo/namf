@@ -21,7 +21,7 @@ namespace MHZ14A {
         RANGE_10K
     } range_t;
 
-    JsonObject &parseHTTPRequest();
+    JsonDocument parseHTTPRequest();
 
     //send data to LD API...
     extern void sendToLD();
@@ -30,7 +30,7 @@ namespace MHZ14A {
 
     void resultsAsHTML (String &);
 
-    void readConfigJSON(JsonObject &);
+    void readConfigJSON(JsonDocument);
 
     String getConfigJSON(void);
 

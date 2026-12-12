@@ -11,7 +11,7 @@
 #include "helpers.h"
 #include "system/scheduler.h"
 #include "system/components.h"
-#include "wifi.h"
+#include "network.h"
 
 #ifdef NAM_LORAWAN
 #include "lora/lorawan.h"
@@ -538,7 +538,6 @@ void init_lcd() {
 
 static void powerOnTestSensors() {
      debug_out(F("PowerOnTest"),0,1);
-    cfg::debug = DEBUG_MED_INFO;
 
 
     if (cfg::pms_read) {
@@ -656,6 +655,7 @@ void initNonTrivials(const char *id) {
  *****************************************************************/
 void setup() {
     Debug.begin(115200);
+	cfg::debug = DEBUG_MED_INFO;
     debug_out(F("\nNAMF ver: "), DEBUG_ERROR, false);
     debug_out(SOFTWARE_VERSION, DEBUG_ERROR, false);
     debug_out(F("/"), DEBUG_ERROR, false);
@@ -681,7 +681,8 @@ void setup() {
     Wire.begin(I2C_PIN_SDA, I2C_PIN_SCL);
     Wire.setClock(100000); // Force bus speed 100 Khz
 
-
+#ifdef ETHERNET
+#endif
     initNonTrivials(esp_chipid().c_str());
 
 
@@ -706,6 +707,13 @@ void setup() {
     debug_out(String(ESP.getCpuFreqMHz()), DEBUG_ERROR);
 
     readConfig();
+	int debug_from_config = cfg::debug;
+
+    if (cfg::debug < DEBUG_MED_INFO) {
+    	cfg::debug = DEBUG_MED_INFO;
+    	debugOutLn(F("Enabling debug messages MED_INFO"), DEBUG_MED_INFO);
+	}
+
     debug_out(getConfigString(), DEBUG_MED_INFO);
     resetMemoryStats();
     Reporting::setupHomePhone();
@@ -727,10 +735,10 @@ void setup() {
         default:
             PAUSE_BETWEEN_UPDATE_ATTEMPTS_MS = ONE_DAY_IN_MS;
     }
+	setupUpdate();
 
-
-    configNetwork();
-    if (cfg::internet) {//we are connected to internet
+    NAMNetwork::configNetwork();
+    if (NAMNetwork::internet()) {//we are connected to internet
         Reporting::reportBoot();
         Serial.println(F(" After Report boot"));
     }
@@ -779,6 +787,13 @@ void setup() {
 	starttime_SDS = starttime;
 //	next_display_millis = starttime + DISPLAY_UPDATE_INTERVAL_MS;
 
+	//restore debug set in config
+	if (debug_from_config != cfg::debug) {
+		debugOutLn(F("Restoring debug level to value in config"), DEBUG_MED_INFO);
+		cfg::debug = debug_from_config;
+
+	}
+
 }
 
 static void checkForceRestart() {
@@ -798,7 +813,7 @@ static unsigned long sendDataToOptionalApis(const String &data) {
         LoRaWan::sendLoRaWAN(data);
     }
 #endif
-    if (cfg::internet) {    //send data to API only if we have access to network
+    if (NAMNetwork::internet()) {    //send data to API only if we have access to network
         if (cfg::send2madavi) {
             debug_out(String(FPSTR(DBG_TXT_SENDING_TO)) + F("madavi.de: "), DEBUG_MIN_INFO, 1);
             start_send = millis();
@@ -931,7 +946,7 @@ void loop() {
         cfg::in_factory_reset_window = false;
         clearFactoryResetMarkers();
     }
-    NAMWiFi::process();
+    NAMNetwork::process();
 #ifdef ARDUINO_ARCH_ESP8266
     MDNS.update();
 #endif
@@ -1022,7 +1037,7 @@ void loop() {
 		server.handleClient();
 		yield();
 //		server.stop();
-        if (cfg::internet) {
+        if (NAMNetwork::internet()) {
             const int HTTP_PORT_DUSTI = (cfg::ssl_dusti ? 443 : 80);
 
             if (cfg::pms_read) {
@@ -1076,9 +1091,9 @@ void loop() {
         SimpleScheduler::getResults(data);
 
         // reconnect to WiFi if disconnected
-        NAMWiFi::tryToReconnect();
+        NAMNetwork::tryToReconnect();
 
-        if (cfg::internet && cfg::send2dusti) {
+        if (NAMNetwork::internet() && cfg::send2dusti) {
 		    SimpleScheduler::sendToSC();
 		}
 		data_sample_times.concat(Value2Json("signal", signal_strength));
@@ -1096,7 +1111,10 @@ void loop() {
 
 		checkForceRestart();
 
-		if (cfg::auto_update && msSince(last_update_attempt) > PAUSE_BETWEEN_UPDATE_ATTEMPTS_MS) {
+		if (
+			cfg::auto_update && msSince(last_update_attempt) > PAUSE_BETWEEN_UPDATE_ATTEMPTS_MS &&
+			NAMNetwork::wifiClient()
+			) {
 			updateFW();
 		}
 

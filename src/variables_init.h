@@ -50,7 +50,6 @@ namespace cfg {
     char *fs_ssid = nullptr;
     char *fs_pwd = nullptr;
 
-    bool internet = false;
 
 #ifdef NAM_LORAWAN
     bool lw_en = false;
@@ -78,6 +77,7 @@ namespace cfg {
     bool send2lora = SEND2LORA;
     bool send2influx = SEND2INFLUX;
     bool send2csv = SEND2CSV;
+    bool summertime = false;
     byte apiCount = 0;
     apiTimeStat *apiStats = nullptr;
     bool auto_update = AUTO_UPDATE;
@@ -94,7 +94,7 @@ namespace cfg {
 
     bool ssl_madavi = SSL_MADAVI;
     bool ssl_dusti = SSL_DUSTI;
-    char senseboxid[30] = SENSEBOXID;
+    char *senseboxid = nullptr;
 
     int port_influx = PORT_INFLUX;
     char *user_influx = nullptr;

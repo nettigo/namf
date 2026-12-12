@@ -9,10 +9,10 @@
 #define SOFTWARE_VERSION  "NAMF-2020-boot"
 #define SOFTWARE_VERSION_SHORT "boot"
 #else
-#define SOFTWARE_VERSION  "NAMF-47"
-#define SOFTWARE_VERSION_SHORT "47"
+#define SOFTWARE_VERSION  "NAMF-48rc4"
+#define SOFTWARE_VERSION_SHORT "48rc4"
 // undefine SOFTWARE_BETA in production releases
-//#define SOFTWARE_BETA  1
+#define SOFTWARE_BETA  1
 #endif
 #include "defines.h"
 #include "system/scheduler.h"
@@ -74,7 +74,8 @@ namespace cfg {
     extern char *fs_pwd;
 
     //do we have connectivity over internet?
-    extern bool internet;
+    extern bool wifi_connected; //can we access internet via WiFi
+    extern bool eth_connected; //can we access internet via Ethernet.
 
 #ifdef NAM_LORAWAN
     extern bool lw_en;
@@ -116,12 +117,13 @@ namespace cfg {
     extern float outputPower;
     extern int phyMode; 
     extern int  debug;
+    extern bool summertime;
 
     extern bool send_diag;
 
     extern bool ssl_madavi;
     extern bool ssl_dusti ;
-    extern char senseboxid[30];
+    extern char * senseboxid;
 
     extern int port_influx;
     extern char *user_influx;

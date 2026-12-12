@@ -20,11 +20,32 @@ extern const unsigned char UNIT_CELCIUS_LCD[];
 
 int32_t calcWiFiSignalQuality(int32_t rssi);
 
-void debug_out(const String& text, const int level, const bool linebreak = true);
+void debug_out(const String& text, int level, bool linebreak = true);
 //debug out w/ new line at end
-void debugOutLn(const String& text, const int level);
+void debugOutLn(const String& text, int level);
+//debug out w/ new line at end, severity Error
+void debugOutLnE(const String &text);;
+//debug out w/ new line at end, severity Warning
+void debugOutLnW(const String &text);
+//debug out w/ new line at end, severity Min
+void debugOutLnMin(const String &text);
+//debug out w/ new line at end, severity Info med
+void debugOutLnMed(const String &text);
+//debug out w/ new line at end, severity Info Max
+void debugOutLnMax(const String &text);
+
 //debug out w/o new line
-void debugOut(const String& text, const int level);
+void debugOut(const String &text,  int level);
+//debug out w/o new line, severity error
+void debugOutE(const String &text);
+//debug out w/o new line, severity Warning
+void debugOutW(const String &text);
+//debug out w/o new line, severity info min
+void debugOutMin(const String &text);
+//debug out w/o new line, severity info med
+void debugOutMed(const String &text);
+//debug out w/o new line, severity info max
+void debugOutMax(const String &text);
 
 //declarations for changing .ino to .cpp
 String Float2String(const double value, uint8_t digits);
@@ -51,6 +72,14 @@ void parseHTTP(const __FlashStringHelper *, bool & );
 void parseHTTP(const __FlashStringHelper *, String & );
 void parseHTTP(const String &name, bool &value );
 void parseHTTP(const String &name, byte &value );
+
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, bool &);
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, byte &);
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, int &);
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, unsigned long &);
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, unsigned &);
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, float &);
+void setFromJSON(const JsonVariant, const __FlashStringHelper *, String &);
 
 void setBoolVariableFromHTTP(String const name, bool &v, byte i);
 void setVariableFromHTTP(String const name, unsigned long &v, byte i);
@@ -81,7 +110,8 @@ void collectMemStats();
 void dumpCurrentMemStats();
 void display_debug(const String& text1, const String& text2);
 String millisToTime(const unsigned long);
-unsigned stringToChar(char **dst, const String src);
+unsigned stringToChar(char **dst, String src, unsigned n=0 );
+bool asBool(JsonVariant);
 //void dbg(char *v);
 String getConfigString(boolean maskPwd = false);
 

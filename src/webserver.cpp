@@ -3,7 +3,7 @@
 //
 
 #include "webserver.h"
-#include "wifi.h"
+#include "network.h"
 #ifdef NAM_LORAWAN
 #include "lora/lorawan.h"
 #endif
@@ -159,29 +159,21 @@ void webserver_dump_stack(){
  * Webserver root: show all options                              *
  *****************************************************************/
 void webserver_root() {
-    static bool firstAccess = true;
+    if (!webserver_request_auth()) { return; }
 
-    if (WiFi.status() != WL_CONNECTED && firstAccess) {
-        debug_out(F("redirect to config..."), DEBUG_MIN_INFO, 1);
-        sendHttpRedirect(server);
-        firstAccess = false;
-    } else {
-        if (!webserver_request_auth()) { return; }
-
-        String page_content = make_header(cfg::fs_ssid);
-        last_page_load = millis();
-        debug_out(F("output root page..."), DEBUG_MIN_INFO, 1);
-        page_content += FPSTR(WEB_ROOT_PAGE_CONTENT);
-        page_content.replace("{t}", FPSTR(INTL_CURRENT_DATA));
-        //page_content.replace(F("{map}"), FPSTR(INTL_ACTIVE_SENSORS_MAP));
-        page_content.replace(F("{conf}"), FPSTR(INTL_CONFIGURATION));
-        page_content.replace(F("{status}"), FPSTR(INTL_STATUS_PAGE));
-        page_content.replace(F("{conf_delete}"), FPSTR(INTL_CONFIGURATION_DELETE));
-        page_content.replace(F("{restart}"), FPSTR(INTL_RESTART_SENSOR));
-        page_content.replace(F("{debug}"), FPSTR(INTL_DEBUG));
-        page_content += make_footer();
-        server.send(200, FPSTR(TXT_CONTENT_TYPE_TEXT_HTML), page_content);
-    }
+    String page_content = make_header(cfg::fs_ssid);
+    last_page_load = millis();
+    debug_out(F("output root page..."), DEBUG_MIN_INFO, 1);
+    page_content += FPSTR(WEB_ROOT_PAGE_CONTENT);
+    page_content.replace("{t}", FPSTR(INTL_CURRENT_DATA));
+    //page_content.replace(F("{map}"), FPSTR(INTL_ACTIVE_SENSORS_MAP));
+    page_content.replace(F("{conf}"), FPSTR(INTL_CONFIGURATION));
+    page_content.replace(F("{status}"), FPSTR(INTL_STATUS_PAGE));
+    page_content.replace(F("{conf_delete}"), FPSTR(INTL_CONFIGURATION_DELETE));
+    page_content.replace(F("{restart}"), FPSTR(INTL_RESTART_SENSOR));
+    page_content.replace(F("{debug}"), FPSTR(INTL_DEBUG));
+    page_content += make_footer();
+    server.send(200, FPSTR(TXT_CONTENT_TYPE_TEXT_HTML), page_content);
 }
 
 /*****************************************************************
@@ -431,11 +423,14 @@ void parse_config_request(String &page_content) {
     readIntParam(backlight_stop);
 
     readBoolParam(send2csv);
+    readBoolParam(summertime);
 
     readBoolParam(send2fsapp);
 
     readBoolParam(send2sensemap);
-    readCharParam(senseboxid);
+    if (server.hasArg(F("senseboxid"))){
+        stringToChar(&senseboxid,server.arg(F("senseboxid")));
+    }
 
     readBoolParam(send2custom);
     parseHTTP(F("host_custom"), host_custom);
@@ -485,6 +480,7 @@ void parse_config_request(String &page_content) {
     readBoolParam(show_wifi_info);
     readBoolParam(sh_dev_inf);
     readBoolParam(has_ledbar_32);
+    readBoolParam(send_diag);
 
 #undef readCharParam
 #undef readBoolParam
@@ -522,9 +518,7 @@ void webserver_config(){
     last_page_load = millis();
 
     debug_out(F("output config page ..."), DEBUG_MIN_INFO, 1);
-    if (wificonfig_loop) {  // scan for wlan ssids
-        page_content += FPSTR(WEB_CONFIG_SCRIPT);
-    }
+    page_content += FPSTR(WEB_CONFIG_SCRIPT);
 //    webserverPartialSend(page_content);
 
     using namespace cfg;
@@ -542,12 +536,13 @@ void webserver_config(){
         page_content.concat(F("<div class='gc'>"));
         page_content.concat( formSectionHeader(FPSTR(INTL_WIFI_SETTINGS)));
         debug_out(F("output config page 1"), DEBUG_MIN_INFO, 1);
-        if (wificonfig_loop) {  // scan for wlan ssids
-            page_content.concat(F("<div class='row'><button onclick='load_wifi_list(1);return false'>Refresh</button><span id='inf'></span>"));
-            page_content.concat(F("</div>"));
-            page_content.concat(F("<div id='wifilist' class='row'>"));
-            page_content.concat(FPSTR(INTL_WIFI_NETWORKS));
-            page_content.concat(F("</div>"));
+        page_content.concat(F(
+            "<div class='row'><button onclick='load_wifi_list(1);return false'>Scan for WiFi SSIDs</button><span id='inf'></span>"));
+        page_content.concat(F("</div>"));
+        page_content.concat(F("<div id='wifilist' class='row'>"));
+        page_content.concat(F("</div>"));
+        if (wificonfig_loop) {
+            //in config mode load WiFi list at start
             page_content.concat(F("<script>load_wifi_list()</script>"));
         }
 
@@ -661,7 +656,7 @@ void webserver_config(){
         page_content.concat(
                 formCheckboxGrid("send2sensemap", FPSTR(INTL_ENABLE), send2sensemap));
         page_content.concat(formInputGrid("senseboxid", "senseBox-ID: ", senseboxid,
-                                          capacity_null_terminated_char_array(senseboxid)));
+                                          30));
 
         page_content.concat(formSubmitGrid(FPSTR(INTL_SAVE_AND_RESTART)));
         page_content.concat(F("</div>"));   //grid
@@ -694,6 +689,7 @@ void webserver_config(){
         page_content.concat(formSectionHeaderWithHelp(FPSTR(INTL_BACKLIGHT), F("m/backlight")));
         page_content.concat(formInputGrid("backlight_stop", FPSTR(INTL_BACKLIGHT_STOP), String(backlight_stop), 5));
         page_content.concat(formInputGrid("backlight_start", FPSTR(INTL_BACKLIGHT_START), String(backlight_start), 5));
+        page_content.concat(formCheckboxGrid("summertime", FPSTR(INTL_SUMMERTIME), summertime));
 
         page_content.concat(formSectionHeader(FPSTR(INTL_FS_WIFI)));
         page_content.concat(formSectionHeader(FPSTR(INTL_FS_WIFI_DESCRIPTION), 3));
@@ -795,11 +791,10 @@ void webserver_simple_config() {
         if (server.hasArg(F("sensor"))) {
             SimpleScheduler::LoopEntryType sensor;
             sensor = static_cast<SimpleScheduler::LoopEntryType>(server.arg(F("sensor")).toInt());
-            JsonObject &ret = SimpleScheduler::parseHTTPConfig(sensor);
-            ret.printTo(Serial);
-            if (ret.containsKey(F("err"))){
+            JsonDocument ret = SimpleScheduler::parseHTTPConfig(sensor);
+            if (ret[F("err")].is<const char *>()) {
                 page_content += F("<h2>");
-                page_content += String(ret.get<char *>(F("err")) );//ret.get<char *>(F("err"));
+                page_content += String(ret[F("err")].as<const char *>());//ret.get<char *>(F("err"));
                 page_content += F("</h2>");
 
             } else {
@@ -847,7 +842,7 @@ void webserver_wifi() {
     if (server.hasArg(String(F("r"))) || count_wifiInfo == -1) {
         debug_out(F("Updating WiFi SSID list...."),DEBUG_ERROR);
 
-        NAMWiFi::rescanWiFi();
+        NAMNetwork::rescanWiFi();
 
     }
     debug_out(F("wifi networks found: "), DEBUG_MIN_INFO, 0);
@@ -1201,12 +1196,12 @@ void webserver_status_page(void) {
     }
     page_content.concat(table_row_from_value(F("WiFi"), FPSTR(INTL_SIGNAL_STRENGTH), String(WiFi.RSSI()), "dBm"));
     page_content.concat(table_row_from_value(F("WiFi"), FPSTR(INTL_SIGNAL_QUALITY), String(signal_quality), "%"));
-    page_content.concat(table_row_from_value(F("WiFi"), F("Status"), String(NAMWiFi::state), ""));
+    page_content.concat(table_row_from_value(F("WiFi"), F("Status"), String(NAMNetwork::wifi_state), ""));
     page_content.concat(FPSTR(EMPTY_ROW));
     page_content.concat(table_row_from_value(F("NAM"), FPSTR(INTL_NUMBER_OF_MEASUREMENTS), String(count_sends), ""));
     page_content.concat(table_row_from_value(F("NAM"), F("Uptime"), millisToTime(millis()), ""));
     page_content.concat(table_row_from_value(F("NAM"), FPSTR(INTL_TIME_FROM_UPDATE), millisToTime(msSince(last_update_attempt)), ""));
-    page_content.concat(table_row_from_value(F("NAM"), F("Internet connection"),String(cfg::internet), ""));
+    page_content.concat(table_row_from_value(F("NAM"), F("Internet connection"),String(NAMNetwork::internet()), ""));
 #ifdef NAM_LORAWAN
     String tmp1;
 
@@ -1269,6 +1264,9 @@ void webserver_status_page(void) {
     page_content.concat(table_row_from_value(F("ENV"),F("Core version"), String(ESP.getCoreVersion()),""));
 #endif
     page_content.concat(table_row_from_value(F("ENV"),F("SDK version"), String(ESP.getSdkVersion()),""));
+#ifdef ETHERNET
+    page_content.concat(table_row_from_value(F("ENV"),F("Core version"), String(ESP.getCoreVersion()),""));
+#endif
     page_content.concat(FPSTR(EMPTY_ROW));
     String dbg = F("");
 #ifdef DBG_NAMF_TIMES
@@ -1344,13 +1342,14 @@ void webserver_prometheus_endpoint() {
     data_4_prometheus.replace("{up}", String(msSince(time_point_device_start_ms)));
     data_4_prometheus.replace("{si}", String(cfg::sending_intervall_ms));
     data_4_prometheus.replace("{cs}", String(count_sends));
-    DynamicJsonBuffer jsonBuffer;
-    JsonObject& json2data = jsonBuffer.parseObject(last_data_string);
-    if (json2data.success()) {
-        for (uint8_t i = 0; i < json2data["sensordatavalues"].size() - 1; i++) {
-            String tmp_str = json2data["sensordatavalues"][i]["value_type"].as<char*>();
+
+    JsonDocument json2data;
+    DeserializationError error = deserializeJson(json2data, last_data_string);
+    if (!error) {
+        for (uint8_t i = 0; i < json2data[F("sensordatavalues")].size() - 1; i++) {
+            String tmp_str = json2data[F("sensordatavalues")][i][F("value_type")].as<const char*>();
             data_4_prometheus += tmp_str + "{" + id + "} ";
-            tmp_str = json2data["sensordatavalues"][i]["value"].as<char*>();
+            tmp_str = json2data[F("sensordatavalues")][i][F("value")].as<const char*>();
             data_4_prometheus += tmp_str + "\n";
         }
         data_4_prometheus += F("last_sample_age_ms{");

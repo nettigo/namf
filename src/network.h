@@ -8,14 +8,26 @@
 #include "variables.h"
 #include "defines.h"
 #include "helpers.h"
-namespace NAMWiFi {
+#ifdef ETHERNET
+#include <ETH.h>
+#include <WiFi.h>
+#endif
+namespace NAMNetwork {
         typedef enum {
             UNSET,
             AP_RUNNING,
             AP_CLOSING,
             CLIENT,
         } WiFiStatus;
-    extern WiFiStatus state;
+    extern WiFiStatus wifi_state;
+
+    typedef enum {
+        CONNECTED,
+        DISCONNECTED,
+    } EthStatus;
+    extern EthStatus eth_state;
+
+    inline bool internet() { return (eth_state == CONNECTED || wifi_state == CLIENT); }
 
     //scan WiFi list
     void rescanWiFi();
@@ -34,13 +46,17 @@ namespace NAMWiFi {
 
     void process();
 
+    //is WiFi connected as client (internet possible)
+    bool wifiClient();
+
     //try to reconnect if client was configured
     void tryToReconnect();
 
     //collect info about visible networks
     struct struct_wifiInfo* collectWiFiInfo(int&);
+
+    //configure network currently two modes - wifi client or wifi AP
+    void configNetwork();
 }
-//configure network currently two modes - wifi client or wifi AP
-void configNetwork();
 
 #endif //NAMF_WIFI_H

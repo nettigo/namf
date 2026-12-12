@@ -177,6 +177,7 @@ Files with .lang extension are searched in following directories and it's subdir
 /* ./src/lang/intl_en.lang */ const char INTL_STATIC_IP_MASK[] PROGMEM = "Netmask";
 /* ./src/lang/intl_en.lang */ const char INTL_STATIC_IP_SECTION[] PROGMEM = "Static IP";
 /* ./src/lang/intl_en.lang */ const char INTL_STATUS_PAGE[] PROGMEM = "Sensor status";
+/* ./src/lang/intl_en.lang */ const char INTL_SUMMERTIME[] PROGMEM = "Summertime";
 /* ./src/lang/intl_en.lang */ const char INTL_TAB_ADVANCED[] PROGMEM = "Advanced";
 /* ./src/lang/intl_en.lang */ const char INTL_TAB_API[] PROGMEM = "API";
 /* ./src/lang/intl_en.lang */ const char INTL_TAB_BASIC[] PROGMEM = "Basic";

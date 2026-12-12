@@ -197,14 +197,45 @@ namespace BMPx80 {
 
     }
 
-    JsonObject &parseHTTPRequest() {
+    void display(byte cols, byte minor, String lines[]) {
+        lines[0] = F("BMP: T:");
+        float x = currentTemp();
+        if (x < -125) {
+            lines[0].concat(F("--"));
+        } else {
+            lines[0].concat(String(x, 1));
+            lines[0].concat(FPSTR(UNIT_CELCIUS_LCD));
+        }
+        lines[1] = F("P: ");
+        x = currentPressure();
+        if (x < 0) {
+            lines[1].concat(F("--"));
+        } else {
+            lines[1].concat(String(x, 1));
+            lines[1].concat(F(" hPa"));
+        }
+        
+    }
+
+    bool getDisplaySetting() {
+        return printOnLCD;
+    };
+
+    static void registerDisplay() {
+        if (enabled && printOnLCD)
+            scheduler.registerDisplay(SimpleScheduler::BMPx80, 1);
+        else
+            scheduler.registerDisplay(SimpleScheduler::BMPx80, 0);
+    }
+
+    JsonDocument parseHTTPRequest() {
         setBoolVariableFromHTTP(String(F("enabled")), enabled, SimpleScheduler::BMPx80);
         setBoolVariableFromHTTP(String(F("display")), printOnLCD, SimpleScheduler::BMPx80);
         setBoolVariableFromHTTP(String(F("in")), sensorInsideCase, SimpleScheduler::BMPx80);
-        DynamicJsonBuffer jsonBuffer;
-        JsonObject &ret = jsonBuffer.createObject();
+        JsonDocument ret;
         ret[F("e")] = enabled;
         ret[F("d")] = printOnLCD;
+        registerDisplay();
         ret[F("i")] = sensorInsideCase;
         return ret;
     };
@@ -240,10 +271,10 @@ namespace BMPx80 {
 
     }
 
-    void readConfigJSON(JsonObject &json) {
-        enabled = json.get<bool>(F("e"));
-        printOnLCD = json.get<bool>(F("d"));
-        sensorInsideCase = json.get<bool>(F("i"));
+    void readConfigJSON(JsonDocument json) {
+        enabled = asBool(json[F("e")]);
+        printOnLCD = asBool(json[F("d")]);
+        sensorInsideCase = asBool(json[F("i")]);
 
         if (cfg::bmp280_read) { //old setting takes over
             enabled = true;
@@ -260,6 +291,6 @@ namespace BMPx80 {
             scheduler.unregisterSensor(SimpleScheduler::BMPx80);
         }
         //register display - separate check to allow enable/disable display not only when turning BMPx80 on/off
-        if (enabled && printOnLCD) scheduler.registerDisplay(SimpleScheduler::BMPx80, 1);
+        registerDisplay();
     }
 }

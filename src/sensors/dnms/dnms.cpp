@@ -60,14 +60,21 @@ constexpr uint8_t DNMS_CMD_READ_VERSION = 0x0002;
     int16_t dnms_i2c_read_cmd(uint8_t address, uint16_t cmd, uint16_t *data_words, uint16_t num_words);
     int16_t dnms_read_leq(struct dnms_measurements *leq);
 
+    //for internal use - register/deregister display
+    void registerDisplay() {
+        if (enabled && printOnLCD)
+            scheduler.registerDisplay(SimpleScheduler::DNMS, 1);  // one screen
+        else
+            scheduler.registerDisplay(SimpleScheduler::DNMS, 0);  // disable
+    }
 
-    JsonObject &parseHTTPRequest() {
+    JsonDocument parseHTTPRequest() {
         setBoolVariableFromHTTP(String(F("enabled")), enabled, SimpleScheduler::DNMS);
         setBoolVariableFromHTTP(String(F("display")), printOnLCD, SimpleScheduler::DNMS);
-        DynamicJsonBuffer jsonBuffer;
-        JsonObject &ret = jsonBuffer.createObject();
+        JsonDocument ret;
         ret[F("e")] = enabled;
         ret[F("d")] = printOnLCD;
+        registerDisplay();
         return ret;
     };
 
@@ -198,9 +205,9 @@ constexpr uint8_t DNMS_CMD_READ_VERSION = 0x0002;
 
     }
 
-    void readConfigJSON(JsonObject &json) {
-        enabled = json.get<bool>(F("e"));
-        printOnLCD = json.get<bool>(F("d"));
+    void readConfigJSON(JsonDocument json) {
+        enabled = asBool(json[F("e")]);
+        printOnLCD = asBool(json[F("d")]);
 
         //register/deregister sensor
         if (enabled && !scheduler.isRegistered(SimpleScheduler::DNMS)) {
@@ -255,6 +262,10 @@ constexpr uint8_t DNMS_CMD_READ_VERSION = 0x0002;
 
     };
 
+    bool getDisplaySetting() {
+        return printOnLCD;
+    };
+
 
     String getConfigJSON() {
         String ret = F("");
@@ -290,7 +301,7 @@ constexpr uint8_t DNMS_CMD_READ_VERSION = 0x0002;
         } val, data[3];
 
         ret = dnms_i2c_read_cmd(I2C_ADDRESS, DNMS_CMD_READ_LEQ, data->uu, DNMS_NUM_WORDS(data));
-        if (ret != STATUS_OK)
+        if (ret != DNMS_STATUS_OK)
             return ret;
 
         DNMS_WORDS_TO_BYTES(data->uu, DNMS_NUM_WORDS(data));

@@ -18,6 +18,12 @@ namespace SimpleScheduler {
                 return SPS30::getDisplaySetting();
             case SimpleScheduler::MHZ14A:
                 return MHZ14A::getDisplaySetting();
+            case SimpleScheduler::BMPx80:
+                return BMPx80::getDisplaySetting();
+            case SimpleScheduler::BH1750:
+                return BH17::getDisplaySetting();
+            case SimpleScheduler::DNMS:
+                return DNMS::getDisplaySetting();
             default:
                 return false;
         }
@@ -116,7 +122,7 @@ namespace SimpleScheduler {
         }
     }
 
-    JsonObject& parseHTTPConfig(LoopEntryType sensor) {
+    JsonDocument parseHTTPConfig(LoopEntryType sensor) {
 
         switch (sensor) {
             case SimpleScheduler::HECA:
@@ -140,8 +146,7 @@ namespace SimpleScheduler {
             case SimpleScheduler::DNMS:
                 return DNMS::parseHTTPRequest();
             default:
-                StaticJsonBuffer<16> jsonBuffer;    //empty response
-                JsonObject & ret = jsonBuffer.createObject();
+                JsonDocument ret;
                 return ret;
         }
     }
@@ -174,7 +179,7 @@ namespace SimpleScheduler {
         }
     }
 
-    void readConfigJSON(LoopEntryType sensor, JsonObject &json) {
+    void readConfigJSON(LoopEntryType sensor, JsonDocument json) {
         switch (sensor) {
             case SimpleScheduler::HECA:
                 HECA::readConfigJSON(json);
@@ -211,12 +216,12 @@ namespace SimpleScheduler {
         }
     }
 
-    void readConfigJSON(JsonObject &json) {
+    void readConfigJSON(JsonObject json) {
         LoopEntryType i = EMPTY;
         i++;
         for (; i < NAMF_LOOP_SIZE; i++) {
-            if (json.containsKey(findSlotKey(i))) {
-                JsonObject &item = json[findSlotKey(i)];
+            if (json[findSlotKey(i)].is<JsonObject>()) {
+                JsonDocument item = json[findSlotKey(i)].as<JsonObject>();
                 readConfigJSON(i, item);
             }
         }
@@ -303,9 +308,6 @@ namespace SimpleScheduler {
 
 //check if senor has display subroutine. TODO - second parameter with LCD object
     bool displaySensor(SimpleScheduler::LoopEntryType sensor, String (&lines)[4], byte cols, byte rows, byte minor) {
-//        Serial.print("displaySensor for: ");
-//        Serial.println(LET_NAMES[sensor]);
-//        Serial.println(cols);
         switch (sensor) {
             case BME280:
                 if (cols == 0) return true;
@@ -330,6 +332,14 @@ namespace SimpleScheduler {
             case MHZ14A:
                 if (cols == 0) return true;
                 MHZ14A::display(rows, minor, lines);
+                return true;
+            case BMPx80:
+                if (cols == 0) return true;
+                BMPx80::display(rows, minor, lines);
+                return true;
+            case BH1750:
+                if (cols == 0) return true;
+                BH17::display(rows, minor, lines);
                 return true;
             case DNMS:
                 if (cols == 0) return true;
