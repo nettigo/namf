@@ -183,7 +183,7 @@ namespace NAMNetwork {
         }
     }
 
-    bool credentialPresent() {
+    static bool credentialPresent() {
         if (cfg::wlanssid != nullptr && strlen(cfg::wlanssid) > 0) return true;
         return false;
     }
@@ -430,12 +430,12 @@ namespace NAMNetwork {
         debugOutLn(F("Ethernet start"), DEBUG_MIN_INFO);
         ETH.begin();
 #endif
-        if (strlen(cfg::wlanssid) > 0) {
+        if (credentialPresent()) {
             NAMNetwork::connectWifi();
             if (NAMNetwork::wifi_state == NAMNetwork::CLIENT) {
                 got_ntp = NAMNetwork::acquireNetworkTime();
-                debug_out(F("NTP time "), DEBUG_MIN_INFO, 0);
-                debug_out(String(got_ntp ? "" : "not ") + F("received"), DEBUG_MIN_INFO, 1);
+                debugOutMin(F("NTP time "));
+                debugOutLnMin(String(got_ntp ? F("") : F("not ")) + F("received"));
                 if (cfg::auto_update) {
                     updateFW();
                 }
