@@ -120,6 +120,11 @@ namespace cfg {
     unsigned long sending_intervall_ms = 145000;
 
     byte update_channel = UPDATE_CHANNEL_STABLE;
+
+    Flags cfgFlags = {
+        .skipCertCheck = false, //default to check SSL cert in 3rd party API
+    };
+
 }
 
 //enum class PmSensorCmd {

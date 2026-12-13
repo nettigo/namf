@@ -328,6 +328,10 @@ void parse_config_request(String &page_content) {
             (param) = server.arg(#param) == "1";\
         }
 
+#define readFlagParam(param) \
+    cfg::cfgFlags.param = server.hasArg(#param) && \
+                       server.arg(#param) == "1"
+
 #define readIntParam(param) \
         if (server.hasArg(#param)){ \
             param = server.arg(#param).toInt(); \
@@ -481,6 +485,7 @@ void parse_config_request(String &page_content) {
     readBoolParam(sh_dev_inf);
     readBoolParam(has_ledbar_32);
     readBoolParam(send_diag);
+    readFlagParam(skipCertCheck);
 
 #undef readCharParam
 #undef readBoolParam
@@ -626,6 +631,7 @@ void webserver_config(){
 
 
         page_content.concat(formCheckboxGrid("send2custom", FPSTR(INTL_ENABLE), send2custom));
+        page_content.concat(formCheckboxGrid("skipCertCheck", FPSTR(INTL_SKIP_CERT_CHECK), cfgFlags.skipCertCheck));
         page_content.concat(formInputGrid(F("host_custom"), FPSTR(INTL_SERVER), host_custom, 60));
         page_content.concat(formInputGrid(F("url_custom"), FPSTR(INTL_PATH), url_custom, 60));
         constexpr int max_port_digits = constexprstrlen("65535");

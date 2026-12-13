@@ -159,6 +159,7 @@ Files with .lang extension are searched in following directories and it's subdir
 /* ./src/sensors/sht3x/sht3x_pl.lang */ const char INTL_SHT3x_TEMP[] PROGMEM = "Temperatura";
 /* ./src/lang/intl_pl.lang */ const char INTL_SIGNAL_QUALITY[] PROGMEM = "jakość sygnału";
 /* ./src/lang/intl_pl.lang */ const char INTL_SIGNAL_STRENGTH[] PROGMEM = "siła sygnału";
+/* ./src/lang/intl_pl.lang */ const char INTL_SKIP_CERT_CHECK[] PROGMEM = "Nie sprawdzaj wystawcy certyfikatu SSL";
 /* ./src/sensors/sps30/sps30_pl.lang */ const char INTL_SPS30_CONCENTRATION[] PROGMEM = "szt/cm³";
 /* ./src/sensors/sps30/sps30_pl.lang */ const char INTL_SPS30_CONCENTRATIONS[] PROGMEM = "Stężenie pyłów";
 /* ./src/sensors/sps30/sps30_pl.lang */ const char INTL_SPS30_COUNTS[] PROGMEM = "Liczba cząstek";

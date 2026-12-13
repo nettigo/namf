@@ -1,3 +1,4 @@
+INTL_SKIP_CERT_CHECK Don't verify issuer of SSL certificate
 INTL_CLEAR_LORA Really clear LoRaWAN join data?
 INTL_CLEAR_AND_RESTART Clear and restart
 INTL_HELP More info about feature

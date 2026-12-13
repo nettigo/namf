@@ -140,6 +140,7 @@ Files with .lang extension are searched in following directories and it's subdir
 /* ./src/sensors/sht3x/sht3x_hu.lang */ const char INTL_SHT3x_TEMP[] PROGMEM = "Temperature";
 /* ./src/lang/intl_hu.lang */ const char INTL_SIGNAL_QUALITY[] PROGMEM = "Jelminőség";
 /* ./src/lang/intl_hu.lang */ const char INTL_SIGNAL_STRENGTH[] PROGMEM = "Jelerősség";
+/* ./src/lang/intl_hu.lang */ const char INTL_SKIP_CERT_CHECK[] PROGMEM = "Ne ellenőrizze az SSL-tanúsítvány kibocsátóját";
 /* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_ADDR[] PROGMEM = "IP address";
 /* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_DNS[] PROGMEM = "DNS";
 /* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_ENABLE[] PROGMEM = "Enable static IP (skip DHCP at boot)";

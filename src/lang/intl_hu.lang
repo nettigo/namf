@@ -1,3 +1,4 @@
+INTL_SKIP_CERT_CHECK Ne ellenőrizze az SSL-tanúsítvány kibocsátóját
 INTL_HELP Bővebben erről a témáról
 INTL_BACKLIGHT LCD backlight
 INTL_BACKLIGHT_STOP Stop at (hour):

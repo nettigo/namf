@@ -279,6 +279,7 @@ String getConfigString(boolean maskPwd) {
     String json_string = "{";
 
 #define copyToJSON_Bool(varname) json_string += Var2Json(#varname,varname);
+#define copyToJSON_Flag(varname) json_string += Var2Json(#varname,cfgFlags.varname);
 #define copyToJSON_Int(varname) json_string += Var2Json(#varname,varname);
 
     json_string += Var2Json(F("current_lang"), current_lang);
@@ -348,6 +349,7 @@ String getConfigString(boolean maskPwd) {
     copyToJSON_Bool(show_wifi_info);
     copyToJSON_Bool(sh_dev_inf);
     copyToJSON_Bool(has_ledbar_32);
+    copyToJSON_Flag(skipCertCheck);
     json_string += Var2Json(F("debug"), debug);
     json_string += Var2Json(F("send_diag"), send_diag);
 
@@ -459,6 +461,13 @@ void setFromJSON(const JsonVariant handle, const __FlashStringHelper *key, bool 
         // debugOutLnW(F(" no bool!"));
     }
 
+}
+
+//new flags in CFG requires tmp var
+static bool setFlagFromJSON(const JsonVariant handle, const __FlashStringHelper *key) {
+    static bool tmp = false;
+    setFromJSON(handle, key, tmp);
+    return tmp;
 }
 
 void setFromJSON(const JsonVariant handle, const __FlashStringHelper *key, byte &dst) {
@@ -645,6 +654,7 @@ int readAndParseConfigFile(File configFile) {
             send2sensemap = false;
         }
         setFromJSON(handle, F("send2custom"), send2custom);
+        cfgFlags.skipCertCheck = setFlagFromJSON(handle, F("skipCertCheck"));
 
         SET_FROM_JSON(host_custom)
         SET_FROM_JSON(url_custom)

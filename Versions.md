@@ -1,7 +1,10 @@
 NAMF_48rc4 (x-x-x rev)
 - more config parsing fixes
 - display update progress on character LCD
-- 
+- sending diag data to Nettigo can be really opt-out (#87)
+- allow to skip checking SSL certs on 3rd party API (#85)
+- static IP config (#86)
+
 NAMF-48rc3 (2026-07-30 rev 460eb3b6899dab35d9e060bf7b3080b5a8fdc92b)
 - 48rc2 did not read all config settings correctly, this release fixes that
 

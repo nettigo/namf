@@ -147,6 +147,12 @@ namespace cfg {
     extern unsigned long sending_intervall_ms;
 
     extern void initNonTrivials(const char* id);
+
+    struct Flags {
+        bool skipCertCheck : 1; //don't check SSL cert on 3rd part API
+    };
+
+    extern Flags cfgFlags;
 }
 
 
