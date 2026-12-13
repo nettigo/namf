@@ -290,7 +290,7 @@ namespace NAMNetwork {
         debugOutMin(F("SSID: '"));
         debugOutMin(cfg::wlanssid);
         debugOutLnMin(F("'"));
-        debugOutLnMin(String(WiFi.status());
+        debugOutLnMin(String(WiFi.status()));
         WiFi.disconnect();
 #if defined(ARDUINO_ARCH_ESP8266)
         WiFi.setOutputPower(cfg::outputPower);
