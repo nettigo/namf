@@ -140,6 +140,12 @@ Files with .lang extension are searched in following directories and it's subdir
 /* ./src/sensors/sht3x/sht3x_hu.lang */ const char INTL_SHT3x_TEMP[] PROGMEM = "Temperature";
 /* ./src/lang/intl_hu.lang */ const char INTL_SIGNAL_QUALITY[] PROGMEM = "Jelminőség";
 /* ./src/lang/intl_hu.lang */ const char INTL_SIGNAL_STRENGTH[] PROGMEM = "Jelerősség";
+/* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_ADDR[] PROGMEM = "IP address";
+/* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_DNS[] PROGMEM = "DNS";
+/* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_ENABLE[] PROGMEM = "Enable static IP (skip DHCP at boot)";
+/* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_GW[] PROGMEM = "Gateway";
+/* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_MASK[] PROGMEM = "Netmask";
+/* ./src/lang/intl_hu.lang */ const char INTL_STATIC_IP_SECTION[] PROGMEM = "Static IP";
 /* ./src/lang/intl_hu.lang */ const char INTL_STATUS_PAGE[] PROGMEM = "Érzékelő állapota";
 /* ./src/lang/intl_hu.lang */ const char INTL_TEMPERATURE[] PROGMEM = "hőmérséklet";
 /* ./src/lang/intl_hu.lang */ const char INTL_TIME[] PROGMEM = "Idő";
@@ -195,12 +201,5 @@ Files with .lang extension are searched in following directories and it's subdir
  const char INTL_TAB_ADVANCED[] PROGMEM = "Translate HU: INTL_TAB_ADVANCED 🐱;";
  const char INTL_API_V2[] PROGMEM = "Translate HU: INTL_API_V2 🐱;";
 
-
- const char INTL_STATIC_IP_SECTION[] PROGMEM = "Static IP";
- const char INTL_STATIC_IP_ENABLE[] PROGMEM = "Enable static IP (skip DHCP at boot)";
- const char INTL_STATIC_IP_ADDR[] PROGMEM = "IP address";
- const char INTL_STATIC_IP_GW[] PROGMEM = "Gateway";
- const char INTL_STATIC_IP_MASK[] PROGMEM = "Netmask";
- const char INTL_STATIC_IP_DNS[] PROGMEM = "DNS";
 
 #endif

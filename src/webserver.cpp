@@ -680,7 +680,7 @@ void webserver_config(){
         page_content.concat(formInputGrid("outputPower", FPSTR(INTL_WIFI_TX_PWR), String(outputPower), 5));
         page_content.concat(formInputGrid("phyMode", FPSTR(INTL_WIFI_PHY_MODE), String(phyMode), 5));
         page_content.concat(formSectionHeader(FPSTR(INTL_STATIC_IP_SECTION)));
-        page_content.concat(formCheckboxOpenGrid("static_ip_enabled", FPSTR(INTL_STATIC_IP_ENABLE), static_ip_enabled));
+        page_content.concat(formCheckboxGrid("static_ip_enabled", FPSTR(INTL_STATIC_IP_ENABLE), static_ip_enabled));
         page_content.concat(formInputGrid("static_ip", FPSTR(INTL_STATIC_IP_ADDR), static_ip, 15));
         page_content.concat(formInputGrid("static_gw", FPSTR(INTL_STATIC_IP_GW), static_gw, 15));
         page_content.concat(formInputGrid("static_mask", FPSTR(INTL_STATIC_IP_MASK), static_mask, 15));

@@ -157,6 +157,12 @@ Files with .lang extension are searched in following directories and it's subdir
 /* ./src/sensors/sps30/sps30_ro.lang */ const char INTL_SPS30_REFRESH[] PROGMEM = "Pauză între măsurătorile de salvare";
 /* ./src/sensors/sps30/sps30_ro.lang */ const char INTL_SPS30_SENSOR_DESC[] PROGMEM = "Sensirion SPS30 - senzor de particule în suspensie de mare precizie";
 /* ./src/sensors/sps30/sps30_ro.lang */ const char INTL_SPS30_SIZE[] PROGMEM = "µm";
+/* ./src/lang/intl_ro.lang */ const char INTL_STATIC_IP_ADDR[] PROGMEM = "IP address";
+/* ./src/lang/intl_ro.lang */ const char INTL_STATIC_IP_DNS[] PROGMEM = "DNS";
+/* ./src/lang/intl_ro.lang */ const char INTL_STATIC_IP_ENABLE[] PROGMEM = "Enable static IP (skip DHCP at boot)";
+/* ./src/lang/intl_ro.lang */ const char INTL_STATIC_IP_GW[] PROGMEM = "Gateway";
+/* ./src/lang/intl_ro.lang */ const char INTL_STATIC_IP_MASK[] PROGMEM = "Netmask";
+/* ./src/lang/intl_ro.lang */ const char INTL_STATIC_IP_SECTION[] PROGMEM = "Static IP";
 /* ./src/lang/intl_ro.lang */ const char INTL_STATUS_PAGE[] PROGMEM = "Starea senzorului";
 /* ./src/lang/intl_ro.lang */ const char INTL_TEMPERATURE[] PROGMEM = "temperatura";
 /* ./src/lang/intl_ro.lang */ const char INTL_TIME[] PROGMEM = "Timp";
@@ -195,12 +201,5 @@ Files with .lang extension are searched in following directories and it's subdir
  const char INTL_TAB_ADVANCED[] PROGMEM = "Translate RO: INTL_TAB_ADVANCED 🐱;";
  const char INTL_API_V2[] PROGMEM = "Translate RO: INTL_API_V2 🐱;";
 
-
- const char INTL_STATIC_IP_SECTION[] PROGMEM = "Static IP";
- const char INTL_STATIC_IP_ENABLE[] PROGMEM = "Enable static IP (skip DHCP at boot)";
- const char INTL_STATIC_IP_ADDR[] PROGMEM = "IP address";
- const char INTL_STATIC_IP_GW[] PROGMEM = "Gateway";
- const char INTL_STATIC_IP_MASK[] PROGMEM = "Netmask";
- const char INTL_STATIC_IP_DNS[] PROGMEM = "DNS";
 
 #endif
