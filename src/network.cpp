@@ -287,10 +287,10 @@ namespace NAMNetwork {
      *****************************************************************/
     void connectWifi() {
         display_debug(F("Connecting to"), String(cfg::wlanssid));
-        debug_out(F("SSID: '"), DEBUG_ERROR, 0);
-        debug_out(cfg::wlanssid, DEBUG_ERROR, 0);
-        debug_out(F("'"), DEBUG_ERROR, 1);
-        debug_out(String(WiFi.status()), DEBUG_MIN_INFO, 1);
+        debugOutMin(F("SSID: '"));
+        debugOutMin(cfg::wlanssid);
+        debugOutLnMin(F("'"));
+        debugOutLnMin(String(WiFi.status());
         WiFi.disconnect();
 #if defined(ARDUINO_ARCH_ESP8266)
         WiFi.setOutputPower(cfg::outputPower);
@@ -311,8 +311,8 @@ namespace NAMNetwork {
             if (!dns.fromString(cfg::static_dns)) dns = gw;
             if (ok) {
                 WiFi.config(ip, gw, mask, dns);
-                debug_out(F("Static IP enabled: "), DEBUG_MIN_INFO, 0);
-                debug_out(cfg::static_ip, DEBUG_MIN_INFO, 1);
+                debugOutMin(F("Static IP enabled: "));
+                debugOutLnMin(cfg::static_ip);
             }
         } else {
             WiFi.config(IPAddress(0,0,0,0), IPAddress(0,0,0,0), IPAddress(0,0,0,0));  // wymus DHCP
@@ -321,12 +321,12 @@ namespace NAMNetwork {
         WiFi.begin(cfg::wlanssid, cfg::wlanpwd); // Start WiFI
 
         waitForWifiToConnect(40);
-        debug_out("", DEBUG_MIN_INFO, 1);
+        debugOutLnMin(F(""));
         if (WiFi.status() != WL_CONNECTED) {
             if (strlen(cfg::fbssid)) {
                 display_debug(F("Connecting to"), String(cfg::fbssid));
-                debug_out(F("Failed to connect to WiFi. Trying to connect to fallback WiFi"), DEBUG_ERROR);
-                debug_out(cfg::fbssid, DEBUG_ERROR);
+                debugOutLnE(F("Failed to connect to WiFi. Trying to connect to fallback WiFi"));
+                debugOutLnE(cfg::fbssid);
                 WiFi.begin(cfg::fbssid, cfg::fbpwd); // Start WiFI
                 waitForWifiToConnect(40);
             }
@@ -338,8 +338,8 @@ namespace NAMNetwork {
         } else {
             wifi_state = CLIENT;
         }
-        debug_out(F("WiFi connected\nIP address: "), DEBUG_MIN_INFO, 0);
-        debug_out(WiFi.localIP().toString(), DEBUG_MIN_INFO, 1);
+        debugOutMin(F("WiFi connected\nIP address: "));
+        debugOutLnMin(WiFi.localIP().toString());
     }
 
     void time_is_set(void) {
